@@ -1,7 +1,5 @@
 package frc.robot.elevator;
 
-import static frc.robot.elevator.ElevatorConstants.*;
-
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -21,10 +19,8 @@ public class Elevator extends SubsystemBase {
     Logger.processInputs("Elevator", inputs);
   }
 
-  public Command go(double meters) { return runOnce(() -> io.setPosition(meters)).andThen(Commands.waitUntil(this::done)); }
-
-  public Command stop() { return runOnce(io::stop); }
-
-  @AutoLogOutput
-  public boolean done() { return Math.abs(inputs.positionMeters - goal) < tolerance; }
+  public Command go(double meters) { 
+    return runOnce(() -> io.setPosition(meters))
+      .andThen(Commands.waitUntil(() -> Math.abs(inputs.pos - goal) < 0.05)); 
+  }
 }

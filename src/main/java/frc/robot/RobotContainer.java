@@ -6,13 +6,24 @@ package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.elevator.Elevator;
+import frc.robot.elevator.ElevatorIOSim;
+import frc.robot.elevator.ElevatorIOSpark;
 
 public class RobotContainer {
+  private final Elevator elevator = new Elevator(new ElevatorIOSim());
+  private final CommandXboxController controller = new CommandXboxController(0);
+
   public RobotContainer() {
     configureBindings();
   }
 
-  private void configureBindings() {}
+  private void configureBindings() {
+    controller.a().onTrue(elevator.go(0.0));
+    controller.b().onTrue(elevator.go(0.5));
+    controller.x().onTrue(elevator.go(1.0));
+  }
 
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");

@@ -20,29 +20,17 @@ public class ElevatorIOSpark implements ElevatorIO {
 
   public ElevatorIOSpark() {
     var config = new SparkMaxConfig();
-    config.idleMode(IdleMode.kBrake).smartCurrentLimit(currentLimit).inverted(m0Inverted);
-    config.encoder.positionConversionFactor(metersPerRotation).velocityConversionFactor(metersPerRotation / 60.0);
+    config.idleMode(IdleMode.kBrake).smartCurrentLimit(currentLimit).inverted(false);
+    config.encoder.positionConversionFactor(metersPerRotation);
     config.closedLoop.pid(kP, kI, kD).feedForward.kG(kG);
     m0.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-    m1.configure(config.follow(m0, m1Opposed), ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    m1.configure(config.follow(m0, true), ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     encoder.setPosition(0.0);
   }
 
   @Override
-  public void updateInputs(ElevatorIOInputs inputs) {
-    inputs.positionMeters = encoder.getPosition();
-    inputs.velocityMetersPerSec = encoder.getVelocity();
-    inputs.appliedVolts = new double[] {m0.getAppliedOutput() * m0.getBusVoltage(), m1.getAppliedOutput() * m1.getBusVoltage()};
-    inputs.currentAmps = new double[] {m0.getOutputCurrent(), m1.getOutputCurrent()};
-  }
+  public void updateInputs(ElevatorIOInputs inputs) { inputs.pos = encoder.getPosition(); }
 
   @Override
-  public void setPosition(double meters) {
-    controller.setSetpoint(meters, ControlType.kPosition);
-  }
-
-  @Override
-  public void stop() {
-    m0.stopMotor();
-  }
+  public void setPosition(double meters) { controller.setSetpoint(meters, ControlType.kPosition); }
 }
